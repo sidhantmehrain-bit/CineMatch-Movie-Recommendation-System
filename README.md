@@ -1,5 +1,8 @@
 # CineMatch — Personalized Movie Recommendation System
 
+
+🔗 **Live Demo:** [Visit CineMatch] https://cinematch-movie-recommendation-system-lwxi.onrender.com
+
 CineMatch is a machine learning-based movie recommendation website built using Python, Flask, HTML, CSS, and JavaScript. It recommends movies based on user-selected genres, movie ratings, and personal feedback.
 
 The website provides an interactive recommendation experience where users can like, dislike, or mark movies as watched. The recommendation system updates the user's preferences and generates new recommendations based on their feedback.
