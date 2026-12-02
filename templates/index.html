@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CineMatch | Discover Movies You'll Love</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Toast Notification Styling -->
+    <style>
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 9999;
+
+            max-width: min(360px, calc(100vw - 32px));
+
+            padding: 14px 18px;
+            border-radius: 12px;
+
+            background: #202020;
+            color: #ffffff;
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+
+            font-family: "DM Sans", sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.45;
+
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+
+            transition:
+                opacity 0.2s ease,
+                transform 0.2s ease,
+                visibility 0.2s ease;
+
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            background: #8f2d2d;
+        }
+
+        #preferencesPanel {
+            scroll-margin-top: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .toast {
+                right: 16px;
+                bottom: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Effects -->
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+
+    <!-- Navigation Bar -->
+    <nav class="nav">
+
+        <a href="/" class="brand">
+            <span class="brand-icon">▶</span>
+            Cine<span>Match</span>
+        </a>
+
+        <div class="nav-right">
+            <span class="status-dot"></span>
+            <span>Personalized Movie Discovery</span>
+        </div>
+
+    </nav>
+
+
+    <main class="container">
+
+        <!-- Hero Section -->
+        <section class="hero">
+
+            <div class="eyebrow">
+                <span></span>
+                YOUR PERSONAL MOVIE COMPASS
+            </div>
+
+            <h1>
+                Every great movie night
+                <br>
+                starts with <em>the right pick.</em>
+            </h1>
+
+            <p class="hero-copy">
+                Tell us what you love. CineMatch uses your preferences
+                and movie ratings to discover films worth watching.
+            </p>
+
+        </section>
+
+
+        <!-- Genre Selection Section -->
+        <section class="genre-panel panel">
+
+            <div class="section-heading">
+
+                <div>
+                    <div class="step">01 — YOUR TASTE</div>
+                    <h2>Pick your favourite genres</h2>
+                </div>
+
+                <span class="selection-count" id="selectionCount">
+                    0 selected
+                </span>
+
+            </div>
+
+            <p class="muted">
+                Select one or more genres to get personalized movie recommendations.
+            </p>
+
+
+            <!-- Genres are loaded dynamically from Flask -->
+            <div class="genre-grid">
+
+                {% for genre in genres %}
+
+                <label class="genre-option">
+
+                    <input
+                        type="checkbox"
+                        name="genres"
+                        value="{{ genre }}"
+                    >
+
+                    <span>{{ genre }}</span>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Action Buttons -->
+            <div class="actions">
+
+                <button
+                    type="button"
+                    class="primary-btn"
+                    id="recommendBtn"
+                >
+                    Find my movies
+                    <span>↗</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="text-btn"
+                    id="resetBtn"
+                >
+                    Reset preferences
+                </button>
+
+                <button
+                    type="button"
+                    class="text-btn"
+                    id="preferencesBtn"
+                >
+                    My preferences
+                </button>
+
+            </div>
+
+
+            <p class="error" id="errorMessage" role="alert"></p>
+
+        </section>
+
+
+        <!-- Movie Recommendation Results -->
+        <section
+            class="results-section"
+            id="resultsSection"
+            hidden
+        >
+
+            <div class="section-heading results-heading">
+
+                <div>
+                    <div class="step">02 — CURATED FOR YOU</div>
+                    <h2 id="resultsTitle">
+                        Your movie shortlist
+                    </h2>
+                </div>
+
+                <span class="result-count" id="resultCount"></span>
+
+            </div>
+
+            <p class="muted" id="resultsSubtitle">
+                Recommendations based on your selected genres and preferences.
+            </p>
+
+
+            <!-- Movie Cards Generated Using JavaScript -->
+            <div class="movie-grid" id="movieGrid"></div>
+
+        </section>
+
+
+        <!-- User Preferences Section -->
+        <section
+            class="preferences-panel panel"
+            id="preferencesPanel"
+            hidden
+        >
+
+            <div class="section-heading">
+
+                <div>
+                    <div class="step">YOUR PROFILE</div>
+                    <h2>Your movie preferences</h2>
+                </div>
+
+                <button
+                    type="button"
+                    class="close-btn"
+                    id="closePreferences"
+                    aria-label="Close preferences"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- Preferences Generated Using JavaScript -->
+            <div
+                class="preference-columns"
+                id="preferenceColumns"
+            ></div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+
+            <span class="brand small">
+                Cine<span>Match</span>
+            </span>
+
+            <span>
+                Recommendations powered by machine learning.
+            </span>
+
+        </footer>
+
+    </main>
+
+
+    <!-- Non-blocking Toast Notification -->
+    <div
+        class="toast"
+        id="toast"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <!-- Main JavaScript -->
+    <script
+        src="{{ url_for('static', filename='app.js') }}"
+        defer
+    ></script>
+
+</body>
+</html>
